@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cdn.jsdelivr.net; connect-src 'self' https://api.coingecko.com https://api.exchange.coinbase.com https://api.dexscreener.com https://li.quest https://open-api.openocean.finance https://fapi.binance.com https://rpc.monad.xyz https://ethereum-rpc.publicnode.com https://base-rpc.publicnode.com https://arkm.com https://api.arkm.com https://api.arkhamintelligence.com wss://fstream.binance.com;"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>simple. Portfolio dApp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"
+      defer
+    ></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-aura page-aura-left"></div>
+    <div class="page-aura page-aura-right"></div>
+    <div class="grid-overlay"></div>
+
+    <main class="app-stage">
+      <section class="app-shell">
+        <header class="topbar glass-panel">
+          <div class="brand-block">
+            <div class="brand-mark">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div>
+              <p class="eyebrow">Web3 Portfolio</p>
+              <h1>simple.</h1>
+            </div>
+          </div>
+
+          <div class="topbar-controls">
+            <div class="topbar-desktop-bar glass-panel">
+              <nav class="sidebar-nav topbar-nav topbar-nav-desktop">
+                <a class="nav-item active" href="#">Dashboard</a>
+                <a class="nav-item" href="#">Tokens</a>
+                <a class="nav-item" href="#">History</a>
+                <a class="nav-item" href="#">Trade</a>
+                <a class="nav-item" href="#">Settings</a>
+              </nav>
+
+              <button class="header-cta-button" id="topbar-connected-btn" type="button">
+                <strong class="wallet-address-label">0x2A3...4D92</strong>
+              </button>
+            </div>
+
+            <div class="topbar-menu">
+              <button
+                class="ghost-btn topbar-menu-button"
+                id="topbar-menu-btn"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="topbar-menu-panel"
+              >
+                <img
+                  class="topbar-menu-icon"
+                  src="assets/more.png"
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                />
+              </button>
+
+              <div class="topbar-menu-panel glass-panel" id="topbar-menu-panel" hidden>
+                <nav class="sidebar-nav topbar-nav">
+                  <a class="nav-item active" href="#">Dashboard</a>
+                  <a class="nav-item" href="#">Tokens</a>
+                  <a class="nav-item" href="#">History</a>
+                  <a class="nav-item" href="#">Trade</a>
+                  <a class="nav-item" href="#">Settings</a>
+                </nav>
+
+                <button class="sidebar-card header-wallet topbar-menu-connected" id="topbar-menu-connected" type="button">
+                  <strong class="wallet-address-label">0x2A3...4D92</strong>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="screen-stack">
+          <section class="connect-screen glass-panel" id="login-screen">
+            <div class="connect-motion-bg" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="connect-copy">
+              <h2>Connect your wallet and open a clean Monad portfolio.</h2>
+              <p>
+                Track holdings, monitor token movement, and launch transfers from a
+                focused black-and-white command center.
+              </p>
+
+              <div class="connect-wallet-entry">
+                <div class="connect-primary-row">
+                  <button
+                    class="primary-btn connect-wallet-button"
+                    id="connect-btn"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="wallet-picker"
+                  >
+                    Connect Wallet
+                  </button>
+                  <button class="ghost-btn demo-account-button" id="demo-btn" type="button">
+                    Demo Account
+                  </button>
+                </div>
+
+                <div class="wallet-cluster wallet-picker" id="wallet-picker" hidden>
+                  <button class="wallet-pill active" type="button" data-wallet-id="metamask">MetaMask</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="rabby">Rabby</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="coinbase">Coinbase</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="phantom">Phantom</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="backpack">Backpack</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="trust">Trust Wallet</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="okx">OKX Wallet</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="binance">Binance Wallet</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="bitget">Bitget Wallet</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="rainbow">Rainbow</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="zerion">Zerion</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="brave">Brave Wallet</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="exodus">Exodus</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="crypto-com">Crypto.com</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="argent">Argent</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="frame">Frame</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="coin98">Coin98</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="safe">Safe</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="ledger">Ledger</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="trezor">Trezor</button>
+                  <button class="wallet-pill" type="button" data-wallet-id="walletconnect">WalletConnect</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="connect-visual">
+              <div class="orbital-ring ring-1"></div>
+              <div class="orbital-ring ring-2"></div>
+              <div class="orbital-ring ring-3"></div>
+              <div class="wallet-core glass-panel">
+                <div class="wallet-core-icon"></div>
+                <p>Wallet Sync</p>
+                <span>Awaiting authorization</span>
+              </div>
+              <div class="floating-stat glass-panel stat-top">
+                <span>Live Chains</span>
+                <strong>12 Networks</strong>
+              </div>
+              <div class="floating-stat glass-panel stat-bottom">
+                <span>24h Portfolio Flow</span>
+                <strong>+$1,842.64</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="dashboard-screen" id="dashboard">
+            <div class="dashboard-main">
+              <section class="page-view page-view-home is-active" data-view="home">
+                <article class="balance-card glass-panel">
+                  <div class="section-head">
+                    <h3 class="balance-title">Balance</h3>
+                    <span class="live-pill">Live</span>
+                  </div>
+
+                  <h3 id="total-balance">$24,650.75</h3>
+
+                  <div class="portfolio-range-tabs" aria-label="Portfolio balance chart timeframe">
+                    <button class="active" type="button" data-portfolio-range="1d">1D</button>
+                    <button type="button" data-portfolio-range="7d">7D</button>
+                    <button type="button" data-portfolio-range="1m">1M</button>
+                    <button type="button" data-portfolio-range="1y">1Y</button>
+                    <button type="button" data-portfolio-range="all">All</button>
+                  </div>
+
+                  <div class="chart-panel">
+                    <div class="chart-surface" id="portfolio-chart" aria-label="Portfolio balance chart"></div>
+                  </div>
+                  <p class="portfolio-chart-source" id="portfolio-chart-source">Data: Live wallet valuation</p>
+                </article>
+
+                <section class="market-strip glass-panel" id="market-charts">
+                  <div class="section-head">
+                    <h3>Live Markets</h3>
+                    <a href="#" id="refresh-markets">Live</a>
+                  </div>
+
+                  <div class="market-grid">
+                    <article class="market-card" data-market-card="bitcoin">
+                      <div class="market-card-head">
+                        <div>
+                          <span>BTC</span>
+                          <strong>Bitcoin</strong>
+                        </div>
+                        <small data-market-change>--</small>
+                      </div>
+                      <p data-market-price>$0.00</p>
+                      <svg viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true">
+                        <g data-candle-layer></g>
+                      </svg>
+                    </article>
+
+                    <article class="market-card" data-market-card="monad">
+                      <div class="market-card-head">
+                        <div>
+                          <span>MON</span>
+                          <strong>Monad</strong>
+                        </div>
+                        <small data-market-change>--</small>
+                      </div>
+                      <p data-market-price>$0.00</p>
+                      <svg viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true">
+                        <g data-candle-layer></g>
+                      </svg>
+                    </article>
+
+                    <article class="market-card" data-market-card="ethereum">
+                      <div class="market-card-head">
+                        <div>
+                          <span>ETH</span>
+                          <strong>Ethereum</strong>
+                        </div>
+                        <small data-market-change>--</small>
+                      </div>
+                      <p data-market-price>$0.00</p>
+                      <svg viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true">
+                        <g data-candle-layer></g>
+                      </svg>
+                    </article>
+
+                    <article class="market-card" data-market-card="solana">
+                      <div class="market-card-head">
+                        <div>
+                          <span>SOL</span>
+                          <strong>Solana</strong>
+                        </div>
+                        <small data-market-change>--</small>
+                      </div>
+                      <p data-market-price>$0.00</p>
+                      <svg viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true">
+                        <g data-candle-layer></g>
+                      </svg>
+                    </article>
+                  </div>
+                </section>
+              </section>
+
+              <section class="page-view page-view-tokens" data-view="tokens">
+                <section class="content-grid content-grid-tokens">
+                  <article class="token-card glass-panel">
+                    <div class="section-head">
+                      <h3>Token List</h3>
+                      <a href="#">View all</a>
+                    </div>
+
+                    <div class="token-table">
+                      <div class="table-row table-head">
+                        <span>Asset</span>
+                        <span>Price</span>
+                        <span>Holdings</span>
+                        <span>Change</span>
+                      </div>
+
+                      <div class="table-row">
+                        <div class="asset-cell">
+                          <span class="token-icon is-logo">
+                            <img src="assets/monad-logo.png" alt="Monad logo" loading="lazy" />
+                          </span>
+                          <div>
+                            <strong>Wrapped Monad</strong>
+                            <small>WMON</small>
+                          </div>
+                        </div>
+                        <span>$3,752.45</span>
+                        <span>2.4500 WMON</span>
+                        <span class="up">+3.25%</span>
+                      </div>
+
+                      <div class="table-row">
+                        <div class="asset-cell">
+                          <span class="token-icon is-logo">
+                            <img src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/btc.png" alt="Bitcoin logo" loading="lazy" />
+                          </span>
+                          <div>
+                            <strong>Bitcoin</strong>
+                            <small>BTC</small>
+                          </div>
+                        </div>
+                        <span>$67,890.12</span>
+                        <span>0.085 BTC</span>
+                        <span class="up">+2.15%</span>
+                      </div>
+
+                      <div class="table-row">
+                        <div class="asset-cell">
+                          <span class="token-icon is-logo">
+                            <img src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/usdc.png" alt="USD Coin logo" loading="lazy" />
+                          </span>
+                          <div>
+                            <strong>USD Coin</strong>
+                            <small>USDC</small>
+                          </div>
+                        </div>
+                        <span>$1.00</span>
+                        <span>1,250 USDC</span>
+                        <span class="up">+0.02%</span>
+                      </div>
+
+                      <div class="table-row">
+                        <div class="asset-cell">
+                          <span class="token-icon is-logo">
+                            <img src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/link.png" alt="Chainlink logo" loading="lazy" />
+                          </span>
+                          <div>
+                            <strong>Chainlink</strong>
+                            <small>LINK</small>
+                          </div>
+                        </div>
+                        <span>$18.45</span>
+                        <span>82 LINK</span>
+                        <span class="up">+6.25%</span>
+                      </div>
+                    </div>
+                  </article>
+                </section>
+              </section>
+
+              <section class="page-view page-view-history" data-view="history">
+                <section class="history-layout history-layout-single">
+                  <article class="history-card glass-panel">
+                  <div class="section-head">
+                    <h3>Transaction History</h3>
+                    <a href="#">Export</a>
+                  </div>
+
+                  <div class="history-list">
+                    <div class="history-item">
+                      <span class="history-icon receive is-logo">
+                        <img src="assets/monad-logo.png" alt="Monad logo" loading="lazy" />
+                      </span>
+                      <div>
+                        <strong>Received MON</strong>
+                        <small>0x8a2f...6d4e | Jun 28, 2026, 12:47 AM</small>
+                      </div>
+                      <div class="history-action">
+                        <span class="up">+1.250 MON</span>
+                        <a class="history-link" href="https://monadvision.com" target="_blank" rel="noopener noreferrer">View</a>
+                      </div>
+                    </div>
+
+                    <div class="history-item">
+                      <span class="history-icon swap is-logo">
+                        <img src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/usdc.png" alt="USD Coin logo" loading="lazy" />
+                      </span>
+                      <div>
+                        <strong>Swap MON to USDC</strong>
+                        <small>Route optimized | Jun 28, 2026, 12:34 AM</small>
+                      </div>
+                      <div class="history-action">
+                        <span class="up">+1,875.12 USDC</span>
+                        <a class="history-link" href="https://monadvision.com" target="_blank" rel="noopener noreferrer">View</a>
+                      </div>
+                    </div>
+
+                    <div class="history-item">
+                      <span class="history-icon send is-logo">
+                        <img src="assets/monad-logo.png" alt="Monad logo" loading="lazy" />
+                      </span>
+                      <div>
+                        <strong>Sent MON</strong>
+                        <small>0x07c8...a3b1 | Jun 27, 2026, 11:47 PM</small>
+                      </div>
+                      <div class="history-action">
+                        <span class="down">-0.250 MON</span>
+                        <a class="history-link" href="https://monadvision.com" target="_blank" rel="noopener noreferrer">View</a>
+                      </div>
+                    </div>
+
+                    <div class="history-item">
+                      <span class="history-icon receive is-logo">
+                        <img src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/usdc.png" alt="USD Coin logo" loading="lazy" />
+                      </span>
+                      <div>
+                        <strong>Received USDC</strong>
+                        <small>0x9f1e...b2c4 | Jun 27, 2026, 9:47 PM</small>
+                      </div>
+                      <div class="history-action">
+                        <span class="up">+2,500 USDC</span>
+                        <a class="history-link" href="https://monadvision.com" target="_blank" rel="noopener noreferrer">View</a>
+                      </div>
+                    </div>
+                  </div>
+                  </article>
+                </section>
+              </section>
+
+              <section class="page-view page-view-trade" data-view="trade">
+                <section class="trade-layout">
+                  <article class="trade-chart-panel glass-panel">
+                    <div class="trade-chart-panel-shell">
+                      <div class="section-head">
+                        <span class="trade-chart-live-badge">Live</span>
+                      </div>
+
+                      <div class="trade-chart-toolbar">
+                        <label class="trade-chart-select">
+                          <span>Pair</span>
+                          <select id="trade-market-select">
+                            <option value="monad">MON</option>
+                            <option value="ethereum">ETH</option>
+                            <option value="bitcoin">BTC</option>
+                            <option value="solana">SOL</option>
+                          </select>
+                        </label>
+
+                        <label class="trade-chart-select">
+                          <span>Timeframe</span>
+                          <select id="trade-timeframe-select">
+                            <option value="1m">1m</option>
+                            <option value="3m">3m</option>
+                            <option value="5m">5m</option>
+                            <option value="15m">15m</option>
+                            <option value="30m">30m</option>
+                            <option value="1h">1h</option>
+                            <option value="4h">4h</option>
+                            <option value="1d">1d</option>
+                            <option value="1w">1w</option>
+                            <option value="1M">1M</option>
+                          </select>
+                        </label>
+
+                        <div class="trade-chart-types">
+                          <button class="active" type="button" data-trade-series="candles">Candles</button>
+                          <button type="button" data-trade-series="line">Line</button>
+                        </div>
+                      </div>
+
+                      <div class="trade-chart-stats">
+                        <div><span>O</span><strong id="trade-chart-open">--</strong></div>
+                        <div><span>H</span><strong id="trade-chart-high">--</strong></div>
+                        <div><span>L</span><strong id="trade-chart-low">--</strong></div>
+                        <div><span>C</span><strong id="trade-chart-close">--</strong></div>
+                        <div><span>Change</span><strong id="trade-chart-change">--</strong></div>
+                      </div>
+
+                      <div class="trade-chart-canvas">
+                        <div class="trade-chart-surface" id="trade-live-chart"></div>
+                        <div class="trade-chart-empty">Loading live chart...</div>
+                      </div>
+
+                      <div class="trade-chart-footer">
+                        <span id="trade-chart-feed-label">Data: Live chart source</span>
+                        <button class="ghost-btn small" id="trade-chart-expand-btn" type="button">Open Full Chart</button>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="quick-actions glass-panel trade-ticket">
+                    <div class="tabs">
+                      <button class="tab active" type="button" data-mode="send">Send</button>
+                      <button class="tab" type="button" data-mode="trade">Trade</button>
+                      <button class="tab" type="button" data-mode="bridge">Bridge</button>
+                    </div>
+
+                    <form class="trade-form" id="send-form">
+                      <div class="trade-field-card trade-field-card-token trade-source-card">
+                        <span id="send-asset-label">From</span>
+                        <div class="trade-source-row">
+                          <label class="trade-source-amount" aria-label="Amount">
+                            <span id="send-amount-label" class="trade-source-amount-label">Amount</span>
+                            <input
+                              type="text"
+                              id="send-amount"
+                              name="amount"
+                              inputmode="decimal"
+                              placeholder="Amount of MON"
+                            />
+                          </label>
+                          <div class="trade-field-shell trade-token-shell">
+                            <input type="text" id="send-asset" name="asset" value="MON" readonly />
+                            <select id="bridge-source" class="bridge-source-select" hidden>
+                              <option value="MONAD">Monad Mainnet</option>
+                              <option value="BASE">Base L2</option>
+                              <option value="ETH">Ethereum Mainnet</option>
+                            </select>
+                            <select id="trade-from-select" hidden>
+                              <option value="MON">MON</option>
+                              <option value="USDC">USDC</option>
+                              <option value="WBTC">WBTC</option>
+                              <option value="WETH">WETH</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+
+                      <button
+                        class="trade-direction-button"
+                        id="trade-direction-btn"
+                        type="button"
+                        aria-label="Reverse trade direction"
+                      >
+                        <img
+                          class="trade-direction-icon"
+                          src="assets/swap.png"
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                        />
+                      </button>
+
+                      <label class="trade-field-card trade-field-card-destination">
+                        <span id="recipient-label">To</span>
+                        <div class="trade-field-shell trade-token-shell recipient-input-shell" hidden>
+                          <input
+                            type="text"
+                            id="recipient"
+                            name="recipient"
+                            placeholder="0x... recipient wallet"
+                            autocomplete="off"
+                          />
+                        </div>
+                        <div class="trade-field-shell trade-token-shell">
+                          <select id="trade-to-select" hidden>
+                            <option value="USDC">USDC</option>
+                            <option value="MON">MON</option>
+                            <option value="WBTC">WBTC</option>
+                            <option value="WETH">WETH</option>
+                          </select>
+                          <select id="bridge-destination" class="bridge-destination-select" hidden>
+                            <option value="BASE">Base</option>
+                            <option value="ETH">Ethereum</option>
+                            <option value="ARB">Arbitrum</option>
+                            <option value="MONAD">Monad Mainnet</option>
+                          </select>
+                        </div>
+                        <small>Recipient wallet, output token, or bridge destination.</small>
+                      </label>
+
+                      <div class="form-meta">
+                        <div>
+                          <span>Rate</span>
+                          <strong>1 MON = market price</strong>
+                        </div>
+                        <div>
+                          <span>Fee</span>
+                          <strong>Network estimated at signing</strong>
+                        </div>
+                      </div>
+
+                      <button class="primary-btn wide" id="send-submit-btn" type="submit">
+                        Send Native Token
+                      </button>
+
+                      <p class="trade-ticket-footnote">
+                        Routes update from live market data and wallet state before submission.
+                      </p>
+                    </form>
+                  </article>
+                </section>
+              </section>
+
+              <section class="page-view page-view-settings" data-view="settings">
+                <section class="settings-layout">
+                  <article class="settings-panel glass-panel">
+                    <div class="section-head">
+                      <h3>Wallet & Network</h3>
+                      <button class="icon-btn" id="settings-copy-btn" type="button">Copy Address</button>
+                    </div>
+
+                    <div class="settings-grid">
+                      <div class="settings-info-card">
+                        <span>Wallet</span>
+                        <strong id="settings-wallet-address">Not connected</strong>
+                        <small id="settings-wallet-provider">No wallet session active</small>
+                      </div>
+                      <div class="settings-info-card">
+                        <span>Network</span>
+                        <strong id="settings-network-name">Monad Mainnet</strong>
+                        <small id="settings-network-status">Preferred execution network</small>
+                      </div>
+                      <div class="settings-info-card">
+                        <span>Mode</span>
+                        <strong id="settings-mode-label">Demo</strong>
+                        <small id="settings-mode-status">Preview environment</small>
+                      </div>
+                      <div class="settings-info-card">
+                        <span>History</span>
+                        <strong id="settings-history-label">Monad explorer</strong>
+                        <small id="settings-history-status">Open wallet activity externally</small>
+                      </div>
+                    </div>
+
+                    <div class="settings-actions-row">
+                      <button class="ghost-btn" id="settings-switch-network-btn" type="button">Switch Network</button>
+                      <button class="ghost-btn" id="settings-open-wallet-btn" type="button">Wallet View</button>
+                    </div>
+                  </article>
+
+                  <article class="settings-panel glass-panel">
+                    <div class="section-head">
+                      <h3>Data & Session</h3>
+                      <span class="status-dot">Live</span>
+                    </div>
+
+                    <div class="settings-stack">
+                      <div class="settings-row">
+                        <div>
+                          <strong>Token Data</strong>
+                          <small id="settings-token-status">Custom network fallback</small>
+                        </div>
+                        <button class="ghost-btn" id="settings-refresh-tokens-inline-btn" type="button">Refresh</button>
+                      </div>
+
+                      <div class="settings-row">
+                        <div>
+                          <strong>Transaction History</strong>
+                          <small id="settings-history-source">Monad explorer fallback</small>
+                        </div>
+                        <button class="ghost-btn" id="settings-refresh-history-inline-btn" type="button">Refresh</button>
+                      </div>
+
+                      <div class="settings-row">
+                        <div>
+                          <strong>Appearance</strong>
+                          <small id="settings-theme-status">Dark mode active</small>
+                        </div>
+                        <div class="theme-toggle-group">
+                          <button class="theme-mode-switch" id="theme-toggle-btn" type="button" role="switch" aria-checked="false" aria-label="Toggle light and dark mode">
+                            <span class="theme-toggle-option">Light</span>
+                            <span class="theme-toggle-option">Dark</span>
+                            <span class="theme-toggle-thumb" aria-hidden="true"></span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="settings-row">
+                        <div>
+                          <strong>Session Control</strong>
+                          <small id="settings-session-status">Manage the current wallet session</small>
+                        </div>
+                        <div class="settings-session-buttons">
+                          <button class="ghost-btn" id="settings-exit-demo-btn" type="button">Exit Demo</button>
+                          <button class="primary-btn small" id="settings-disconnect-btn" type="button">Disconnect Wallet</button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </section>
+              </section>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
